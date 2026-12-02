@@ -91,32 +91,107 @@ Aplicația se adresează atât persoanelor care participă la activitățile unu
 **În aplicație:** vede campaniile active și progresul lor, face donații, își consultă istoricul donațiilor.
 
 
-## 5. Funcționalități propuse
+## 5. Funcționalități
 
-- Autentificare și gestionarea conturilor pe roluri
-- Profil voluntar (competențe, disponibilitate)
-- Creare și administrare evenimente, înscriere și confirmare participare
-- Creare campanii cu obiectiv de fonduri și perioadă
-- Înregistrarea și urmărirea donațiilor
+### 5.1. Implementate în prototip (Etapa 3)
+
+- **Cont și autentificare:** creare cont cu alegerea rolului (voluntar sau coordonator) și acord GDPR, login cu e-mail și parolă. Parolele sunt salvate ca hash bcrypt, iar sesiunea folosește un token JWT valabil 24 de ore.
+- **Evenimente:** lista evenimentelor, cu căutare după titlu și filtre după perioadă și locație, plus pagina de detaliu cu sarcinile și locurile libere.
+- **Înscriere la o sarcină:** voluntarul alege o sarcină și se înscrie. Serverul verifică locurile într-o tranzacție SQL și refuză înscrierea dacă sarcina e plină sau dacă voluntarul e deja înscris.
+- **Panou coordonator:** numărul de evenimente, de înscrieri și de locuri libere, plus lista evenimentelor viitoare.
+- **Eveniment nou:** coordonatorul creează un eveniment cu una sau mai multe sarcini (număr de voluntari și ore pentru fiecare). Tot evenimentul se salvează într-o singură tranzacție.
+- **Validare și erori:** formularele sunt verificate în browser, iar serverul validează din nou datele. Răspunsurile 400, 401, 403, 404 și 409 au mesaje clare, afișate în interfață.
+- **Acces pe roluri:** doar coordonatorii și administratorii pot crea evenimente, pe server și în interfață. Doar voluntarii văd butonul „Mă înscriu”.
+
+**Fluxul complet de demonstrație:**
+1. Coordonatorul se autentifică și creează un eveniment cu sarcini, care se salvează în PostgreSQL.
+2. Voluntarul se autentifică, găsește evenimentul și se înscrie la o sarcină.
+3. Locurile libere scad și rămân așa după reîncărcarea paginii.
+
+### 5.2. Planificate (Etapa 4)
+
+- Profil voluntar (competențe, disponibilitate) și înscrierile mele, inclusiv retragerea
+- Confirmarea prezenței și validarea orelor de către coordonator
+- Campanii cu obiectiv de fonduri și donații simulate
 - Gestionarea resurselor (materiale, echipamente, săli)
-- Rapoarte și statistici (export CSV/PDF)
+- Rapoarte și export CSV
 - Notificări prin e-mail
-- Module GDPR: consimțământ, export și ștergere date personale
+- Module GDPR: export și ștergerea datelor personale
 
-## 6. Tehnologii alese
+## 6. Tehnologii folosite
 
 | Componentă | Tehnologie |
 |---|---|
-| Frontend | React + Vite |
-| Backend | Node.js + Express (API REST) |
-| Bază de date | PostgreSQL |
-| Autentificare | JWT + parole hash-uite (bcrypt) |
+| Frontend | React 19, Vite 6, React Router 7, Tailwind CSS 4 |
+| Backend | Node.js, Express 5 (API REST) |
+| Bază de date | PostgreSQL, cu biblioteca `pg` |
+| Autentificare | JWT (`jsonwebtoken`) și parole hash-uite cu `bcrypt` |
+| Configurare | `dotenv` (fișierul `backend/.env`) |
 | Versionare | Git + GitHub |
 | Documentație | Markdown, diagrame Mermaid |
 
-Justificarea detaliată se află în [docs/implementation-plan.md](docs/implementation-plan.md).
+Justificarea alegerilor se află în [docs/implementation-plan.md](docs/implementation-plan.md).
 
-## 7. Membrii echipei și responsabilități
+## 7. Instalare și rulare
+
+### Cerințe
+- Node.js 20 sau mai nou
+- PostgreSQL 14 sau mai nou (de exemplu cu pgAdmin)
+
+### 7.1. Baza de date
+Creează baza `turnout`, apoi rulează schema și datele de probă (din pgAdmin, Query Tool, sau din terminal):
+```bash
+createdb -U postgres turnout
+psql -U postgres -d turnout -f backend/schema.sql
+psql -U postgres -d turnout -f backend/seed.sql
+```
+
+### 7.2. Backend
+Creează fișierul `backend/.env`:
+```
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=postgres
+DB_PASSWORD=parola_ta_postgres
+DB_NAME=turnout
+JWT_SECRET=un_secret_lung_si_greu_de_ghicit
+```
+Apoi:
+```bash
+cd backend
+npm install
+node server.js
+```
+Serverul pornește pe http://localhost:5000.
+
+### 7.3. Frontend
+Într-un al doilea terminal:
+```bash
+cd client
+npm install
+npm run dev
+```
+Deschide http://localhost:5173. Vite trimite cererile `/api/...` către backend.
+
+### 7.4. Conturi demo
+Toate au parola `parola123`:
+
+| E-mail | Rol |
+|---|---|
+| `coord@turnout.ro` | coordonator |
+| `admin@turnout.ro` | administrator |
+| `stefana@turnout.ro` | coordonator (Ivanik Ștefana) |
+| `denisa@turnout.ro` | administrator (Irimia Denisa) |
+| `maria@exemplu.ro` | voluntar |
+
+### 7.5. Structura repository-ului
+```
+backend/   server Express (server.js, db.js, schema.sql, seed.sql)
+client/    interfața React (src/pages, src/components, src/api, src/hooks)
+docs/      documentația proiectului
+```
+
+## 8. Membrii echipei și responsabilități
 
 Echipa este formată din două persoane. Responsabilitățile sunt împărțite astfel încât fiecare membru să contribuie atât la documentație, cât și la partea tehnică, iar deciziile importante (arhitectură, tehnologii, model de date) au fost discutate și luate împreună.
 
@@ -131,11 +206,14 @@ Echipa este formată din două persoane. Responsabilitățile sunt împărțite 
 - revizuirea reciprocă a documentelor și a Pull Request-urilor;
 - testarea aplicației
 
-## 8. Documentație
+## 9. Documentație
 
 - [Cerințe funcționale și nefuncționale](docs/requirements.md)
 - [Scenarii de utilizare](docs/use-cases.md)
 - [Wireframe-uri și fluxuri de navigare](docs/wireframes/README.md)
 - [Arhitectura aplicației](docs/architecture.md)
-- [Modelul de date și endpoint-uri](docs/data-model.md)
+- [Modelul de date, persistența și endpoint-urile](docs/data-model.md)
+- [Testare: scenarii, date de probă, rezultate](docs/testing.md)
+- [Capturi de ecran ale prototipului](docs/screenshots/)
 - [Plan de implementare](docs/implementation-plan.md)
+- [Interfața (client/)](client/README.md)

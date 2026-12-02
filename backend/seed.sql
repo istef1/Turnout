@@ -1,16 +1,25 @@
+-- Toate conturile demo au parola: parola123 (hash bcrypt, cost 10)
 INSERT INTO users (name, email, password_hash, role) VALUES
-  ('Coordonator Demo', 'coord@turnout.ro', 'parola_hash_demo', 'coordinator'),
-  ('Administrator ONG', 'admin@turnout.ro', 'parola_hash_demo', 'admin')
+  ('Coordonator Demo', 'coord@turnout.ro', '$2b$10$MTMdKHrPMqJPhYyozVwnaewBlgbPM4WBxDl1j7q.d1.loLz9ECw4m', 'coordinator'),
+  ('Administrator ONG', 'admin@turnout.ro', '$2b$10$MTMdKHrPMqJPhYyozVwnaewBlgbPM4WBxDl1j7q.d1.loLz9ECw4m', 'admin'),
+  ('Ivanik Ștefana', 'stefana@turnout.ro', '$2b$10$MTMdKHrPMqJPhYyozVwnaewBlgbPM4WBxDl1j7q.d1.loLz9ECw4m', 'coordinator'),
+  ('Irimia Denisa', 'denisa@turnout.ro', '$2b$10$MTMdKHrPMqJPhYyozVwnaewBlgbPM4WBxDl1j7q.d1.loLz9ECw4m', 'admin'),
+  ('Maria Popescu', 'maria@exemplu.ro', '$2b$10$MTMdKHrPMqJPhYyozVwnaewBlgbPM4WBxDl1j7q.d1.loLz9ECw4m', 'volunteer')
 ON CONFLICT (email) DO NOTHING;
 
 INSERT INTO events (title, description, location, event_date, coordinator_id) VALUES
-  ('Campanie de Ecologizare Parc Central', 'Actiune comunitara de curatenie si plantare de puieti.', 'Parcul Central', '2026-12-10 09:00:00', 1),
-  ('Colectare Alimente pentru Banca Locala', 'Sortare si distribuire pachete alimentare pentru familii.', 'Centrul Comunitar', '2026-12-15 10:00:00', 1);
+  ('Ecologizare în Parcul Rozelor', 'Strângem deșeurile de pe alei și plantăm puieți pe zona dinspre Bega.', 'Parcul Rozelor, Timișoara', '2026-12-10 09:00:00', 1),
+  ('Colectare de alimente pentru familii', 'Sortăm și ambalăm pachete cu alimente pentru familiile din cartier.', 'Centrul comunitar Fabric, Timișoara', '2026-12-15 10:00:00', 1),
+  ('Curățenie pe malul Begăi', 'Curățăm malul Begăi între Podul Decebal și Podul Mihai Viteazu. Organizația asigură mănușile, sacii și apa.', 'Podul Decebal, Timișoara', '2026-12-12 09:00:00', 1),
+  ('Atelier de lectură pentru copii', 'Citim povești cu copiii de la centrul de zi din Iosefin.', 'Iosefin, Timișoara', '2026-12-19 11:00:00', 1);
 
 INSERT INTO tasks (event_id, title, description, max_volunteers, default_hours) VALUES
-  (1, 'Echipa Plantare Puieti', 'Pregatire gropi si plantare puieti in zona de nord.', 15, 4),
-  (1, 'Logistica si Distributie Echipamente', 'Distribuire manusi, saci si unelte voluntarilor.', 5, 4),
-  (2, 'Sortare si Ambalare Pachete', 'Verificare termene si ambalare produse alimentare.', 20, 3);
+  (1, 'Plantare puieți', 'Pregătirea gropilor și plantarea puieților.', 15, 4),
+  (1, 'Logistică și echipamente', 'Împărțirea mănușilor, sacilor și uneltelor.', 5, 4),
+  (2, 'Sortare și ambalare pachete', 'Verificarea termenelor și ambalarea alimentelor.', 20, 3),
+  (3, 'Strângere deșeuri', 'Curățarea malului pe tronsonul stabilit.', 8, 4),
+  (3, 'Distribuire materiale', 'Mănuși, saci și apă pentru voluntari.', 2, 4),
+  (4, 'Lectură cu copiii', 'Citit pe grupe mici, câte 3-4 copii.', 4, 2);
 
 INSERT INTO campaigns (title, description, goal_amount, current_amount, deadline) VALUES
   ('Rechizite pentru 100 de copii', 'Strangere de fonduri pentru ghiozdane si rechizite scolare.', 5000.00, 1250.00, '2026-12-20'),
