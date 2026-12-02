@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+/* Stil neobrutalist: contururi negre groase, umbre tari decalate, albastru cobalt cu accente piersică și mentă. */
+@theme {
+  --color-ink: #0f172a;
+  --color-paper: #f8fafc;
+  --color-brand: #2563eb;
+  --color-sky: #dbeafe;
+  --color-peach: #ffe4d6;
+  --color-mint: #d1fae5;
+  --color-rose: #e11d48;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Archivo Black", "Arial Black", system-ui, sans-serif;
+  --shadow-brut: 4px 4px 0 0 #0f172a;
+  --shadow-brut-lg: 8px 8px 0 0 #0f172a;
+}
+
+@layer base {
+  :root {
+    color: #0f172a;
+    background: #ffffff;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    font-family: var(--font-sans);
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: #2563eb;
+    color: white;
+  }
+
+  :focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Titluri mari, groase, cu majuscule, ca în template. */
+  .display {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+  }
+
+  /* Card: contur gros, colțuri rotunjite și umbră tare. */
+  .card {
+    border: 2px solid #0f172a;
+    border-radius: 1.5rem;
+    background: white;
+    box-shadow: var(--shadow-brut);
+  }
+
+  /* Bara de progres în formă de pastilă. */
+  .bar {
+    height: 0.875rem;
+    border: 2px solid #0f172a;
+    border-radius: 999px;
+    background: white;
+    overflow: hidden;
+  }
+  .bar > span {
+    display: block;
+    height: 100%;
+    background: #2563eb;
+    border-right: 2px solid #0f172a;
+  }
+}
